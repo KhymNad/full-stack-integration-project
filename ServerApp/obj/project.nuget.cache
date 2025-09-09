@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "wClbqxH06u8=",
+  "success": true,
+  "projectFilePath": "/Users/khymnad/Personal/repos/coursera_labs/coursera_labs/Course7/fullstackapp/ServerApp/ServerApp.csproj",
+  "expectedPackageFiles": [
+    "/Users/khymnad/.nuget/packages/microsoft.aspnetcore.openapi/9.0.6/microsoft.aspnetcore.openapi.9.0.6.nupkg.sha512",
+    "/Users/khymnad/.nuget/packages/microsoft.openapi/1.6.17/microsoft.openapi.1.6.17.nupkg.sha512"
+  ],
+  "logs": []
+}

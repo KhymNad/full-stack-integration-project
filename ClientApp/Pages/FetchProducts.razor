@@ -1,0 +1,86 @@
+@page "/fetchproducts"
+
+<h3>Product List</h3>
+
+@if (errorMessage != null)
+{
+    <p style="color:red">@errorMessage</p>
+}
+else if (products == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <ul>
+        @foreach (var product in products)
+        {
+            <li>
+                @product.Name - $@product.Price (Stock: @product.Stock)
+                <br />
+                <small>Category: @product.Category?.Name</small>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private Product[]? products;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            using var httpClient = new HttpClient
+            {
+                BaseAddress = new Uri("http://localhost:5000") // adjust if API runs on another port
+            };
+
+            var response = await httpClient.GetAsync("/api/productlist");
+            response.EnsureSuccessStatusCode();
+
+            var json = await response.Content.ReadAsStringAsync();
+
+            try
+            {
+                products = System.Text.Json.JsonSerializer.Deserialize<Product[]>(
+                    json,
+                    new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                );
+            }
+            catch (Exception ex)
+            {
+                errorMessage = "Failed to parse JSON from server.";
+                Console.WriteLine($"JSON Error: {ex.Message}");
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = $"Request error: {ex.Message}";
+        }
+        catch (TaskCanceledException)
+        {
+            errorMessage = "The request timed out.";
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Unexpected error: {ex.Message}";
+        }
+    }
+
+    public class Product
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public double Price { get; set; }
+        public int Stock { get; set; }
+        public Category? Category { get; set; }
+    }
+
+    public class Category
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+    }
+}
